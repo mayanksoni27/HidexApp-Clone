@@ -23,15 +23,10 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -78,7 +73,6 @@ fun IconPickerScreen(onBack: () -> Unit) {
     val vm = appViewModel<SettingsViewModel>()
     val ctx = LocalContext.current
     val current by vm.prefs.iconMode.collectAsStateWithLifecycle()
-    val calcLock by vm.prefs.disguise.collectAsStateWithLifecycle()
     var selected by remember { mutableIntStateOf(current) }
     var confirmHidden by remember { mutableStateOf(false) }
     val option = IconCatalog.byMode(selected)
@@ -161,18 +155,6 @@ fun IconPickerScreen(onBack: () -> Unit) {
                     }
                     repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
-            }
-
-            Card(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            ) {
-                ListItem(
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    headlineContent = { Text("Calculator instead of PIN pad") },
-                    supportingContent = { Text("When locked, show a working scientific calculator. Type your PIN and press = to unlock.") },
-                    trailingContent = { Switch(checked = calcLock, onCheckedChange = { vm.prefs.setDisguise(it) }) }
-                )
             }
 
             Button(
