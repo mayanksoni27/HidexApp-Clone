@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Settings
@@ -239,45 +238,6 @@ fun DashboardScreen(onNavigate: (String) -> Unit) {
                     scheme.onSurfaceVariant
                 ) {
                     onNavigate(Routes.NOTES)
-                }
-            }
-
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Card(
-                    onClick = { onNavigate(Routes.LINKS) },
-                    colors = CardDefaults.cardColors(
-                        containerColor = scheme.secondaryContainer
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        Modifier.padding(20.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Filled.Link,
-                            null,
-                            Modifier.size(28.dp),
-                            tint = scheme.onSecondaryContainer
-                        )
-                        Spacer(Modifier.size(16.dp))
-                        Column {
-                            Text(
-                                "Links & Notes",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = scheme.onSecondaryContainer
-                            )
-                            Text(
-                                if (s.links == 0) {
-                                    "Save your links, UPI IDs, developer info"
-                                } else {
-                                    "${s.links} saved entr${if (s.links == 1) "y" else "ies"}"
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = scheme.onSecondaryContainer
-                            )
-                        }
-                    }
                 }
             }
 
