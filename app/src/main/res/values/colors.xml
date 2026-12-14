@@ -1,10 +1,10 @@
 <resources>
     <color name="ic_vault_bg">#1E4FD8</color>
-    <color name="ic_calc_bg">#37474F</color>
-    <color name="ic_notes_bg">#F9A825</color>
-    <color name="ic_clock_bg">#00897B</color>
-    <color name="ic_weather_bg">#1E88E5</color>
-    <color name="ic_compass_bg">#3949AB</color>
-    <color name="ic_files_bg">#43A047</color>
+    <color name="ic_calc_bg">#2B343C</color>
+    <color name="ic_notes_bg">#FFB300</color>
+    <color name="ic_clock_bg">#0E8F83</color>
+    <color name="ic_weather_bg">#2E8FE0</color>
+    <color name="ic_compass_bg">#2A3790</color>
+    <color name="ic_files_bg">#2E7D32</color>
     <color name="window_bg">#FFFFFF</color>
 </resources>
