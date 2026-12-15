@@ -40,7 +40,9 @@ data class NoteEntity(
     val createdAt: Long,
     val updatedAt: Long,
     val deletedAt: Long = 0L,
-    @ColumnInfo(defaultValue = "0") val pinned: Boolean = false
+    @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val archived: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val position: Long = 0L
 )
 
 @Entity(tableName = "contacts")
@@ -146,6 +148,24 @@ interface NoteDao {
     @Query("UPDATE notes SET deletedAt = :t WHERE id = :id")
     suspend fun setDeleted(id: Long, t: Long)
 
+    @Query("UPDATE notes SET archived = :a WHERE id = :id")
+    suspend fun setArchived(id: Long, a: Boolean)
+
+    @Query("UPDATE notes SET pinned = :p WHERE id = :id")
+    suspend fun setPinned(id: Long, p: Boolean)
+
+    @Query("UPDATE notes SET color = :c WHERE id = :id")
+    suspend fun setColor(id: Long, c: Int)
+
+    @Query("UPDATE notes SET position = :pos WHERE id = :id")
+    suspend fun setPosition(id: Long, pos: Long)
+
+    @Query("UPDATE notes SET bodyEnc = :b WHERE id = :id")
+    suspend fun setBody(id: Long, b: String)
+
+    @Query("SELECT MIN(position) FROM notes WHERE space = :space")
+    suspend fun minPosition(space: Int): Long?
+
     @Query("DELETE FROM notes WHERE id = :id")
     suspend fun delete(id: Long)
 
@@ -241,9 +261,16 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE notes ADD COLUMN archived INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE notes ADD COLUMN position INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 @Database(
     entities = [VaultFileEntity::class, NoteEntity::class, ContactEntity::class, LinkEntity::class, IntruderEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class VaultDatabase : RoomDatabase() {

@@ -35,6 +35,7 @@ object Routes {
     const val DOCS = "docs"
     const val CONTACTS = "contacts"
     const val NOTES = "notes"
+    const val NOTES_ARCHIVE = "notes_archive"
     const val NOTE = "note/{id}"
     const val BIN = "bin"
     const val SETTINGS = "settings"
@@ -71,7 +72,16 @@ fun VaultNavHost() {
         }
         composable(Routes.DOCS) { DocumentsScreen(onBack = back) }
         composable(Routes.CONTACTS) { ContactsScreen(onBack = back) }
-        composable(Routes.NOTES) { NotesScreen(onBack = back, onOpen = { nav.navigate("note/$it") }) }
+        composable(Routes.NOTES) {
+            NotesScreen(
+                onBack = back,
+                onOpen = { nav.navigate("note/$it") },
+                onArchive = { nav.navigate(Routes.NOTES_ARCHIVE) }
+            )
+        }
+        composable(Routes.NOTES_ARCHIVE) {
+            NotesScreen(onBack = back, onOpen = { nav.navigate("note/$it") }, archive = true)
+        }
         composable(
             Routes.NOTE,
             arguments = listOf(navArgument("id") { type = NavType.LongType })

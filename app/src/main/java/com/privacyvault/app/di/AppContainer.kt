@@ -7,6 +7,7 @@ import com.privacyvault.app.data.crypto.SecurePrefs
 import com.privacyvault.app.data.backup.BackupManager
 import com.privacyvault.app.data.db.MIGRATION_1_2
 import com.privacyvault.app.data.db.MIGRATION_2_3
+import com.privacyvault.app.data.db.MIGRATION_3_4
 import com.privacyvault.app.data.db.VaultDatabase
 import com.privacyvault.app.data.repo.VaultRepository
 import com.privacyvault.app.security.IntruderCapture
@@ -21,7 +22,7 @@ class AppContainer(val context: Context) {
     val prefs = SecurePrefs(context)
     val crypto = CryptoManager(context)
     val db: VaultDatabase = Room.databaseBuilder(context, VaultDatabase::class.java, "vault.db")
-        .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
         .build()
     val repo = VaultRepository(context, db, crypto)
     val backup = BackupManager(context, db, crypto)

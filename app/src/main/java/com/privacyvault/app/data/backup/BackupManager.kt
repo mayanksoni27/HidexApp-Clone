@@ -68,6 +68,8 @@ class BackupManager(
                         put("createdAt", it.createdAt)
                         put("updatedAt", it.updatedAt)
                         put("pinned", it.pinned)
+                        put("archived", it.archived)
+                        put("position", it.position)
                     })
                 }
             })
@@ -189,7 +191,8 @@ class BackupManager(
                     NoteEntity(
                         space = 0, titleEnc = crypto.encryptText(n.optString("title")), bodyEnc = crypto.encryptText(n.optString("body")),
                         color = n.optInt("color"), createdAt = n.optLong("createdAt"), updatedAt = n.optLong("updatedAt"),
-                        pinned = n.optBoolean("pinned")
+                        pinned = n.optBoolean("pinned"), archived = n.optBoolean("archived"),
+                        position = n.optLong("position")
                     )
                 )
                 notesAdded++

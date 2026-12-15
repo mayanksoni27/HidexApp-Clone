@@ -208,31 +208,83 @@ class VaultRepository(
 
     private fun NoteEntity.toNote() = Note(
         id = id, title = crypto.decryptText(titleEnc), body = crypto.decryptText(bodyEnc),
-        color = color, createdAt = createdAt, updatedAt = updatedAt, pinned = pinned
+        color = color, createdAt = createdAt, updatedAt = updatedAt, pinned = pinned,
+        archived = archived, position = position
     )
 
     suspend fun getNote(id: Long): Note? = withContext(Dispatchers.IO) { noteDao.get(id)?.toNote() }
 
-    suspend fun saveNote(id: Long, space: Int, title: String, body: String, color: Int, pinned: Boolean) =
+    /** Saves a note and returns its id (new id for a new note). New notes go to the top of "My order". */
+    suspend fun saveNote(id: Long, space: Int, title: String, body: String, color: Int, pinned: Boolean): Long =
         withContext(Dispatchers.IO) {
             val now = System.currentTimeMillis()
             val t = crypto.encryptText(title)
             val b = crypto.encryptText(body)
-            if (id == 0L) {
+            if (id <= 0L) {
+                val pos = (noteDao.minPosition(space) ?: 0L) - 1L
                 noteDao.insert(
                     NoteEntity(
                         space = space, titleEnc = t, bodyEnc = b, color = color,
-                        createdAt = now, updatedAt = now, pinned = pinned
+                        createdAt = now, updatedAt = now, pinned = pinned, position = pos
                     )
                 )
             } else {
                 noteDao.update(id, t, b, color, pinned, now)
+                if (pinned) noteDao.setArchived(id, false)
+                id
             }
-            Unit
         }
 
     suspend fun trashNote(id: Long) = withContext(Dispatchers.IO) {
         noteDao.setDeleted(id, System.currentTimeMillis())
+    }
+
+    suspend fun trashNotes(ids: List<Long>) = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        ids.forEach { noteDao.setDeleted(it, now) }
+    }
+
+    suspend fun restoreNotes(ids: List<Long>) = withContext(Dispatchers.IO) {
+        ids.forEach { noteDao.setDeleted(it, 0) }
+    }
+
+    /** Archiving also unpins (like Keep). */
+    suspend fun setNotesArchived(ids: List<Long>, archived: Boolean) = withContext(Dispatchers.IO) {
+        ids.forEach {
+            noteDao.setArchived(it, archived)
+            if (archived) noteDao.setPinned(it, false)
+        }
+    }
+
+    /** Pinning an archived note brings it back to the main list (like Keep). */
+    suspend fun setNotesPinned(ids: List<Long>, pinned: Boolean) = withContext(Dispatchers.IO) {
+        ids.forEach {
+            noteDao.setPinned(it, pinned)
+            if (pinned) noteDao.setArchived(it, false)
+        }
+    }
+
+    suspend fun setNotesColor(ids: List<Long>, color: Int) = withContext(Dispatchers.IO) {
+        ids.forEach { noteDao.setColor(it, color) }
+    }
+
+    /** Stores the given order as positions 0..n-1 ("My order"). */
+    suspend fun setNotePositions(ids: List<Long>) = withContext(Dispatchers.IO) {
+        ids.forEachIndexed { index, id -> noteDao.setPosition(id, index.toLong()) }
+    }
+
+    /** Changes only the body (used when ticking a checklist item on a card) - keeps the edit time. */
+    suspend fun setNoteBody(id: Long, body: String) = withContext(Dispatchers.IO) {
+        noteDao.setBody(id, crypto.encryptText(body))
+    }
+
+    suspend fun copyNote(id: Long): Long = withContext(Dispatchers.IO) {
+        val e = noteDao.get(id) ?: return@withContext 0L
+        val now = System.currentTimeMillis()
+        val pos = (noteDao.minPosition(e.space) ?: 0L) - 1L
+        noteDao.insert(
+            e.copy(id = 0, createdAt = now, updatedAt = now, pinned = false, archived = false, deletedAt = 0L, position = pos)
+        )
     }
 
     // --------------------------------------------------------------- contacts
