@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.widget.Toast
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,11 +23,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.AlternateEmail
 import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material.icons.filled.Send
@@ -45,9 +45,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.privacyvault.app.R
 import com.privacyvault.app.ui.components.VaultTopBar
 import com.privacyvault.app.ui.util.armGuard
 
@@ -58,10 +60,10 @@ import com.privacyvault.app.ui.util.armGuard
 private const val DEVELOPER_NAME = "Mayank Soni"
 
 // Developer section
-private const val DEVELOPER_WEBSITE = ""          // poora link
+private const val DEVELOPER_WEBSITE = "https://mayanksoni27.github.io/"  // poora link
 private const val DEVELOPER_INSTAGRAM = ""                           // sirf username, jaise "mayank"
-private const val DEVELOPER_X = ""                                   // sirf username, jaise "mayank"
-private const val DEVELOPER_GITHUB = "https://github.com/mayanksoni27" // poora link
+private const val DEVELOPER_X = "mayanksoni127"                      // sirf username, jaise "mayank"
+private const val DEVELOPER_GITHUB = ""                                  // poora link
 private const val DEVELOPER_TELEGRAM = ""           // poora link
 private const val DEVELOPER_EMAIL = "hello.mayanksoni@gmail.com"               // sirf email
 
@@ -69,12 +71,14 @@ private const val DEVELOPER_EMAIL = "hello.mayanksoni@gmail.com"               /
 private const val SUPPORT_BUYMEACOFFEE = ""                          // poora link, jaise "https://buymeacoffee.com/mayank"
 private const val SUPPORT_PATREON = ""                               // poora link
 private const val SUPPORT_UPI_ID = "mayanksoni27@upi"                        // sirf UPI ID
+private const val SUPPORT_PAYPAL = "https://paypal.me/mayanksoni127"          // poora link
 
 private class AboutLink(
-    val icon: ImageVector,
+    val icon: ImageVector?,
     val title: String,
     val subtitle: String,
-    val uri: String
+    val uri: String,
+    @DrawableRes val iconRes: Int = 0   // brand logo ho to yahan, tab icon null rakho
 )
 
 private fun String.shortLink(): String =
@@ -97,11 +101,11 @@ fun AboutScreen(onBack: () -> Unit) {
         if (DEVELOPER_INSTAGRAM.isNotBlank()) {
             add(AboutLink(Icons.Filled.CameraAlt, "Instagram", "@$DEVELOPER_INSTAGRAM", "https://instagram.com/$DEVELOPER_INSTAGRAM"))
         }
-        if (DEVELOPER_X.isNotBlank()) {
-            add(AboutLink(Icons.Filled.AlternateEmail, "X (Twitter)", "@$DEVELOPER_X", "https://x.com/$DEVELOPER_X"))
-        }
         if (DEVELOPER_GITHUB.isNotBlank()) {
-            add(AboutLink(Icons.Filled.Code, "GitHub", DEVELOPER_GITHUB.shortLink(), DEVELOPER_GITHUB))
+            add(AboutLink(null, "GitHub", DEVELOPER_GITHUB.shortLink(), DEVELOPER_GITHUB, R.drawable.ic_brand_github))
+        }
+        if (DEVELOPER_X.isNotBlank()) {
+            add(AboutLink(null, "X (Twitter)", "@$DEVELOPER_X", "https://x.com/$DEVELOPER_X", R.drawable.ic_brand_x))
         }
         if (DEVELOPER_TELEGRAM.isNotBlank()) {
             add(AboutLink(Icons.Filled.Send, "Telegram", DEVELOPER_TELEGRAM.shortLink(), DEVELOPER_TELEGRAM))
@@ -124,6 +128,15 @@ fun AboutScreen(onBack: () -> Unit) {
                     "upi://pay?pa=${Uri.encode(SUPPORT_UPI_ID)}&pn=${Uri.encode(DEVELOPER_NAME)}"
                 )
             )
+        }
+        if (SUPPORT_PAYPAL.isNotBlank()) {
+            add(AboutLink(null, "PayPal", SUPPORT_PAYPAL.shortLink(), SUPPORT_PAYPAL, R.drawable.ic_brand_paypal))
+        }
+    }
+    val feedbackLinks = buildList {
+        if (DEVELOPER_EMAIL.isNotBlank()) {
+            val subject = Uri.encode("Privacy Vault feedback" + if (version.isNotBlank()) " (v$version)" else "")
+            add(AboutLink(Icons.Filled.Feedback, "Send feedback", "Tell me what to improve", "mailto:$DEVELOPER_EMAIL?subject=$subject"))
         }
     }
 
@@ -174,6 +187,10 @@ fun AboutScreen(onBack: () -> Unit) {
                 }
                 if (supportLinks.isNotEmpty()) {
                     AboutSection("SUPPORT", supportLinks)
+                    Spacer(Modifier.height(24.dp))
+                }
+                if (feedbackLinks.isNotEmpty()) {
+                    AboutSection("FEEDBACK", feedbackLinks)
                 }
                 Spacer(Modifier.height(32.dp))
             }
@@ -206,7 +223,7 @@ private fun AboutSection(title: String, links: List<AboutLink>) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
     )
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         links.forEachIndexed { i, link ->
             AboutLinkCard(link, groupShape(i, links.size))
         }
@@ -215,8 +232,8 @@ private fun AboutSection(title: String, links: List<AboutLink>) {
 
 /** Pehla aur aakhri card bahar se bade gol, beech wale chhote gol. */
 private fun groupShape(index: Int, count: Int): RoundedCornerShape {
-    val big = 28.dp
-    val small = 6.dp
+    val big = 22.dp
+    val small = 4.dp
     val first = index == 0
     val last = index == count - 1
     return RoundedCornerShape(
@@ -239,7 +256,18 @@ private fun AboutLinkCard(link: AboutLink, shape: RoundedCornerShape) {
     ) {
         ListItem(
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            leadingContent = { Icon(link.icon, contentDescription = null) },
+            leadingContent = {
+                Box(Modifier.padding(start = 14.dp, end = 6.dp)) {
+                    if (link.iconRes != 0) {
+                        Icon(
+                            painterResource(link.iconRes), contentDescription = null,
+                            modifier = Modifier.size(24.dp).padding(2.dp)
+                        )
+                    } else if (link.icon != null) {
+                        Icon(link.icon, contentDescription = null)
+                    }
+                }
+            },
             headlineContent = {
                 Text(link.title, fontWeight = FontWeight.SemiBold)
             },
