@@ -163,7 +163,7 @@ class VaultRepository(
         }
     }
 
-    /** "Unhide": copies the decrypted file to Downloads/PrivacyVault. The vault copy is kept. */
+    /** "Unhide": copies the decrypted file to Downloads/Hidex. The vault copy is kept. */
     suspend fun exportFile(item: VaultItem): Boolean = withContext(Dispatchers.IO) {
         try {
             val src = crypto.vaultFile(item.id)
@@ -171,14 +171,14 @@ class VaultRepository(
                 val values = ContentValues().apply {
                     put(MediaStore.Downloads.DISPLAY_NAME, item.name)
                     put(MediaStore.Downloads.MIME_TYPE, item.mime)
-                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/PrivacyVault")
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Hidex")
                 }
                 val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
                     ?: return@withContext false
                 context.contentResolver.openOutputStream(uri)?.use { crypto.decryptTo(src, it) }
             } else {
                 val dir = File(
-                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "PrivacyVault"
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Hidex"
                 ).apply { mkdirs() }
                 File(dir, item.name).outputStream().use { crypto.decryptTo(src, it) }
             }

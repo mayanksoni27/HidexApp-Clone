@@ -9,11 +9,12 @@ android {
     compileSdk = 34
 
     defaultConfig {
+        // DO NOT CHANGE applicationId: a different id installs as a NEW app and the old vault data is not carried over.
         applicationId = "com.privacyvault.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.4"
+        versionCode = 5
+        versionName = "1.5"
     }
 
     // Release signing: the keystore comes from GitHub Secrets (see README). Without it we fall back to the debug key,

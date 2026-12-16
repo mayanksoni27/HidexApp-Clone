@@ -116,6 +116,7 @@ class CryptoManager(private val context: Context) {
     }
 
     companion object {
+        // DO NOT RENAME: this Keystore alias decrypts every note / name / contact / link. Changing it makes old data unreadable.
         private const val KEY_ALIAS = "privacy_vault_text_key"
     }
 }

@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "PrivacyVault"
+rootProject.name = "Hidex"
 include(":app")

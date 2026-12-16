@@ -20,7 +20,7 @@ class BackupViewModel(private val c: AppContainer) : ViewModel() {
     val lastBackup: StateFlow<Long> = c.prefs.lastBackup
 
     fun suggestedName(): String =
-        "PrivacyVault_" + SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date()) + ".pvbackup"
+        "Hidex_" + SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date()) + ".pvbackup"
 
     fun create(target: Uri, password: String) {
         if (busy.value) return

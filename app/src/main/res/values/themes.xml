@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.PrivacyVault" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Hidex" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window_bg</item>
     </style>
 </resources>

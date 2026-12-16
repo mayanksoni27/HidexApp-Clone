@@ -18,7 +18,7 @@ data class UpdateInfo(
 
 /** One GET request to the public GitHub releases API. Nothing about the user or the vault is ever sent. */
 object UpdateChecker {
-    const val REPO = "mayanksoni27/PrivacyVaultApp"
+    const val REPO = "mayanksoni27/HidexApp"
     const val REPO_URL = "https://github.com/$REPO"
     const val RELEASES_URL = "$REPO_URL/releases/latest"
 
@@ -28,7 +28,7 @@ object UpdateChecker {
             conn.connectTimeout = 10_000
             conn.readTimeout = 10_000
             conn.setRequestProperty("Accept", "application/vnd.github+json")
-            conn.setRequestProperty("User-Agent", "PrivacyVault-Android")
+            conn.setRequestProperty("User-Agent", "Hidex-Android")
             val code = conn.responseCode
             if (code == 404) throw IOException("No release has been published on GitHub yet")
             if (code != 200) throw IOException("GitHub answered with HTTP $code")

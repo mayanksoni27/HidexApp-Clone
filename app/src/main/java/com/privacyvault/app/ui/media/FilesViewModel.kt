@@ -173,7 +173,7 @@ open class FilesViewModel(private val c: AppContainer, private val category: Int
     fun export(item: VaultItem) {
         c.appScope.launch {
             val ok = c.repo.exportFile(item)
-            toast(if (ok) "Saved to Downloads/PrivacyVault" else "Export failed")
+            toast(if (ok) "Saved to Downloads/Hidex" else "Export failed")
         }
     }
 
@@ -183,7 +183,7 @@ open class FilesViewModel(private val c: AppContainer, private val category: Int
         c.appScope.launch {
             var ok = 0
             chosen.forEach { if (c.repo.exportFile(it)) ok++ }
-            toast("Exported $ok of ${chosen.size} to Downloads/PrivacyVault")
+            toast("Exported $ok of ${chosen.size} to Downloads/Hidex")
         }
     }
 

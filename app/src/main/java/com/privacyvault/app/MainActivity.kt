@@ -20,7 +20,7 @@ import com.privacyvault.app.ui.auth.CalculatorScreen
 import com.privacyvault.app.ui.auth.LockScreen
 import com.privacyvault.app.ui.auth.SetupScreen
 import com.privacyvault.app.ui.navigation.VaultNavHost
-import com.privacyvault.app.ui.theme.PrivacyVaultTheme
+import com.privacyvault.app.ui.theme.HidexTheme
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -60,7 +60,7 @@ class MainActivity : FragmentActivity() {
 
         setContent {
             val mode by container.prefs.themeMode.collectAsStateWithLifecycle()
-            PrivacyVaultTheme(mode) { AppRoot(container) }
+            HidexTheme(mode) { AppRoot(container) }
         }
     }
 

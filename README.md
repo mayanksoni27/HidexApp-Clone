@@ -1,10 +1,10 @@
-# 🔐 Privacy Vault
+# 🔐 Hidex App
 
 **An encrypted vault for Android** that hides your photos, videos, documents, contacts, notes and links behind a PIN, fingerprint, or even a working calculator. Everything is encrypted on your phone. There are no ads, no accounts and no analytics.
 
-[![Download](https://img.shields.io/badge/Download-latest%20APK-2ea44f?style=for-the-badge&logo=android)](https://github.com/mayanksoni27/PrivacyVaultApp/releases/latest)
+[![Download](https://img.shields.io/badge/Download-latest%20APK-2ea44f?style=for-the-badge&logo=android)](https://github.com/mayanksoni27/HidexApp/releases/latest)
 
-> **Install:** download `app-release.apk` from the [latest release](https://github.com/mayanksoni27/PrivacyVaultApp/releases/latest), allow *"Install unknown apps"* when Android asks, and open it. Updates later install **over** the old app and keep all your data (see [Updating](#-updating-without-losing-data)).
+> **Install:** download `app-release.apk` from the [latest release](https://github.com/mayanksoni27/HidexApp/releases/latest), allow *"Install unknown apps"* when Android asks, and open it. Updates later install **over** the old app and keep all your data (see [Updating](#-updating-without-losing-data)).
 
 ## 📸 Screenshots
 
@@ -20,7 +20,7 @@
 **🔒 Locking & disguise**
 - 4–6 digit PIN with a security question for recovery, plus fingerprint / face unlock
 - **Calculator disguise:** a full scientific calculator (sin/cos/tan, logs, powers, factorial, DEG/RAD, history, memory). Your PIN + `=` opens the vault. Long-press **AC** to reset a forgotten PIN
-- **8 app-icon options:** Privacy Vault, Calculator, Notes, Clock, Weather, Compass, Files, or **Hidden** (open by dialing `*#*#7777#*#*`). A live home-screen preview shows how it will look before you apply
+- **8 app-icon options:** Hidex, Calculator, Notes, Clock, Weather, Compass, Files, or **Hidden** (open by dialing `*#*#7777#*#*`). A live home-screen preview shows how it will look before you apply
 - **Decoy vault:** a second PIN opens an empty dummy vault
 - **Intruder selfie:** silent front-camera photo after 3 wrong PINs
 - **Shake to lock** with 3 sensitivity levels and a live test screen

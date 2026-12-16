@@ -37,7 +37,7 @@ private val DarkFallback = darkColorScheme(
 
 /** mode: 0 = follow system, 1 = light, 2 = dark. Uses Material You dynamic colors on Android 12+. */
 @Composable
-fun PrivacyVaultTheme(mode: Int, content: @Composable () -> Unit) {
+fun HidexTheme(mode: Int, content: @Composable () -> Unit) {
     val dark = when (mode) {
         1 -> false
         2 -> true

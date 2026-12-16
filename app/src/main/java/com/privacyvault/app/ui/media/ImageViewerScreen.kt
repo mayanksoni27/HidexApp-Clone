@@ -185,7 +185,7 @@ private fun ViewerContent(initial: List<VaultItem>, startId: String, onBack: () 
                             val cur = current ?: return@DropdownMenuItem
                             scope.launch {
                                 val ok = repo.exportFile(cur)
-                                Toast.makeText(ctx, if (ok) "Saved to Downloads/PrivacyVault" else "Export failed", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(ctx, if (ok) "Saved to Downloads/Hidex" else "Export failed", Toast.LENGTH_SHORT).show()
                             }
                         }
                     )

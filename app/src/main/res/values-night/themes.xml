@@ -1,6 +1,6 @@
 <resources>
     <color name="window_bg">#121212</color>
-    <style name="Theme.PrivacyVault" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.Hidex" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/window_bg</item>
     </style>
 </resources>

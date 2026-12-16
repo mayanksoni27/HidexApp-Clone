@@ -18,7 +18,7 @@ class SecurePrefs(context: Context) {
 
     private val prefs: SharedPreferences = EncryptedSharedPreferences.create(
         context,
-        "pv_secure_prefs",
+        "pv_secure_prefs", // DO NOT RENAME: holds the PIN and settings; a new name would reset them
         MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
         EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
