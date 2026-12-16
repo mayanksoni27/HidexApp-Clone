@@ -67,7 +67,7 @@ fun DashboardScreen(onNavigate: (String) -> Unit) {
     Scaffold(
         topBar = {
             VaultTopBar(
-                title = "Privacy Vault",
+                title = "Hidex",
                 actions = {
                     IconButton(onClick = { session.lock() }) {
                         Icon(Icons.Filled.Lock, "Lock now")

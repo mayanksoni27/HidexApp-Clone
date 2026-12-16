@@ -135,7 +135,7 @@ fun AboutScreen(onBack: () -> Unit) {
     }
     val feedbackLinks = buildList {
         if (DEVELOPER_EMAIL.isNotBlank()) {
-            val subject = Uri.encode("Privacy Vault feedback" + if (version.isNotBlank()) " (v$version)" else "")
+            val subject = Uri.encode("Hidex feedback" + if (version.isNotBlank()) " (v$version)" else "")
             add(AboutLink(Icons.Filled.Feedback, "Send feedback", "Tell me what to improve", "mailto:$DEVELOPER_EMAIL?subject=$subject"))
         }
     }

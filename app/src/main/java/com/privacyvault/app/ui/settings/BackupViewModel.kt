@@ -54,7 +54,7 @@ class BackupViewModel(private val c: AppContainer) : ViewModel() {
             } catch (e: WrongPasswordException) {
                 message.value = "Wrong password, or the backup file is damaged."
             } catch (e: NotABackupException) {
-                message.value = "That file is not a Privacy Vault backup."
+                message.value = "That file is not a Hidex backup."
             } catch (e: TruncatedBackupException) {
                 message.value = "That backup file is incomplete (the upload or download was cut short)."
             } catch (e: Exception) {

@@ -120,7 +120,7 @@ fun IconPickerScreen(onBack: () -> Unit) {
             }
             Text(
                 if (option.mode == 2) "The icon will disappear completely. Open the vault by dialing *#*#7777#*#* in your phone's dialer."
-                else "This is how \"${option.label}\" will look on your home screen and in the app drawer. The app's real name stays Privacy Vault inside Settings > Apps.",
+                else "This is how \"${option.label}\" will look on your home screen and in the app drawer. The app's real name stays Hidex inside Settings > Apps.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 

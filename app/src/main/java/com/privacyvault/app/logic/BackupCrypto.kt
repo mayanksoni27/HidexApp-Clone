@@ -13,7 +13,7 @@ import javax.crypto.spec.SecretKeySpec
 
 class WrongPasswordException : IOException("Wrong password, or the backup file is damaged")
 class TruncatedBackupException : IOException("The backup file is incomplete")
-class NotABackupException : IOException("This is not a Privacy Vault backup file")
+class NotABackupException : IOException("This is not a Hidex backup file")
 
 /**
  * Password-protected backup container:

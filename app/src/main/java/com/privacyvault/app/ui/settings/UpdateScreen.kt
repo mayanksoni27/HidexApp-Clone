@@ -70,7 +70,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                 Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.SystemUpdate, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                     Column(Modifier.padding(start = 14.dp)) {
-                        Text("Privacy Vault", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text("Hidex", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         Text("Installed version: ${vm.currentVersion}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                 }

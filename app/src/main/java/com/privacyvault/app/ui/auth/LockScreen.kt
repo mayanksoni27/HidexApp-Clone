@@ -83,7 +83,7 @@ fun LockScreen() {
     ) {
         Icon(Icons.Filled.Lock, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(12.dp))
-        Text("Privacy Vault", style = MaterialTheme.typography.headlineMedium)
+        Text("Hidex", style = MaterialTheme.typography.headlineMedium)
         Text(
             "Enter your PIN to unlock",
             style = MaterialTheme.typography.bodyMedium,

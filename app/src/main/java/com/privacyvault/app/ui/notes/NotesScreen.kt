@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -24,6 +26,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
@@ -38,6 +41,7 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.StickyNote2
+import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material.icons.filled.ViewList
 import androidx.compose.material.icons.outlined.PushPin
@@ -55,6 +59,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -68,6 +73,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -103,11 +111,14 @@ fun NotesScreen(
     var searching by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf(setOf<Long>()) }
     var colorDialog by remember { mutableStateOf(false) }
+    var fabMenu by remember { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
     val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val selecting = selected.isNotEmpty()
 
     BackHandler(enabled = selecting) { selected = emptySet() }
+    BackHandler(enabled = fabMenu) { fabMenu = false }
 
     // Forget selected notes that are gone (deleted / archived / filtered out).
     LaunchedEffect(notes) {
@@ -199,12 +210,34 @@ fun NotesScreen(
                 })
             }
         },
-        snackbarHost = { SnackbarHost(snack) }
-    ) { pad ->
-        Column(Modifier.padding(pad)) {
+        snackbarHost = { SnackbarHost(snack) },
+        floatingActionButton = {
             if (!archive && !selecting) {
-                TakeNoteBar(onNote = { onOpen(0L) }, onChecklist = { onOpen(NEW_CHECKLIST_ID) })
+                // Tap = new text note. Hold = menu with Text / Checklist (like Google Keep).
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    shadowElevation = 6.dp,
+                    modifier = Modifier
+                        .size(64.dp)
+                        .combinedClickable(
+                            onClick = { if (fabMenu) fabMenu = false else onOpen(0L) },
+                            onLongClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                fabMenu = true
+                            }
+                        )
+                ) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(if (fabMenu) Icons.Filled.Close else Icons.Filled.Add, if (fabMenu) "Close" else "New note", Modifier.size(28.dp))
+                    }
+                }
             }
+        }
+    ) { pad ->
+        Box(Modifier.padding(pad).fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
             if (searching || query.isNotBlank()) {
                 SearchField(query, { vm.query.value = it }, "Search notes")
             }
@@ -253,6 +286,24 @@ fun NotesScreen(
                 }
             }
         }
+        if (fabMenu && !archive && !selecting) {
+            // dim the notes; tap anywhere outside to close
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.5f))
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { fabMenu = false }
+            )
+            Column(
+                Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 16.dp + 64.dp + 12.dp),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                FabOption(Icons.Filled.CheckBox, "Checklist") { fabMenu = false; onOpen(NEW_CHECKLIST_ID) }
+                FabOption(Icons.Filled.TextFields, "Text") { fabMenu = false; onOpen(0L) }
+            }
+        }
+        }
     }
 
     if (colorDialog) {
@@ -284,28 +335,22 @@ private fun SectionLabel(text: String) {
     )
 }
 
-/** "Take a note…" bar with a checklist shortcut, like Google Keep. */
 @Composable
-private fun TakeNoteBar(onNote: () -> Unit, onChecklist: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(28.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
-            .clickable(onClick = onNote)
-            .height(52.dp)
-            .padding(start = 20.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
+private fun FabOption(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        shadowElevation = 4.dp,
+        modifier = Modifier.clickable(onClick = onClick)
     ) {
-        Text(
-            "Take a note…",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f)
-        )
-        IconButton(onClick = onChecklist) {
-            Icon(Icons.Filled.CheckBox, "New checklist", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(
+            Modifier.height(56.dp).padding(horizontal = 18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, null)
+            Spacer(Modifier.width(14.dp))
+            Text(label, style = MaterialTheme.typography.titleMedium)
         }
     }
 }

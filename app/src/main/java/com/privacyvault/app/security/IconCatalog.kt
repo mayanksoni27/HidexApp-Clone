@@ -18,7 +18,7 @@ data class IconOption(
 
 object IconCatalog {
     val options: List<IconOption> = listOf(
-        IconOption(0, "Privacy Vault", "VaultAlias", R.drawable.ic_vault_fg, 0xFF1E4FD8, "Default"),
+        IconOption(0, "Hidex", "VaultAlias", R.drawable.ic_vault_fg, 0xFF1E4FD8, "Default"),
         IconOption(1, "Calculator", "CalculatorAlias", R.drawable.ic_calc_fg, 0xFF2B343C, "Works as a real calculator"),
         IconOption(3, "Notes", "NotesAlias", R.drawable.ic_notes_fg, 0xFFFFB300, "Looks like a notes app"),
         IconOption(4, "Clock", "ClockAlias", R.drawable.ic_clock_fg, 0xFF0E8F83, "Looks like a clock app"),

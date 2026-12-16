@@ -182,7 +182,7 @@ fun SettingsScreen(
             Section("App") {
                 ClickRow(Icons.Filled.SystemUpdate, "App updates", "Version $version · tap to check for a new version", onUpdate)
                 ClickRow(Icons.Filled.DarkMode, "Theme", when (theme) { 1 -> "Light"; 2 -> "Dark"; else -> "Follow system" }) { dlg = Dlg.THEME }
-                ClickRow(Icons.Filled.Info, "About", "Privacy Vault $version · developer & support", onAbout)
+                ClickRow(Icons.Filled.Info, "About", "Hidex $version · developer & support", onAbout)
             }
             Text(
                 "Everything is stored encrypted on this device only.",

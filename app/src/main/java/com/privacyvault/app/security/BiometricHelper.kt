@@ -20,7 +20,7 @@ object BiometricHelper {
             }
         })
         val info = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("Unlock Privacy Vault")
+            .setTitle("Unlock Hidex")
             .setSubtitle("Use your fingerprint or face")
             .setNegativeButtonText("Use PIN")
             .setAllowedAuthenticators(AUTH)
