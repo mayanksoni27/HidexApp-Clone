@@ -11,6 +11,26 @@ import android.media.AudioManager
 import android.net.Uri
 import android.view.ViewGroup
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.FastForward
+import androidx.compose.material.icons.outlined.AspectRatio
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.outlined.RepeatOne
+import androidx.compose.material.icons.outlined.ScreenRotation
+import androidx.compose.material.icons.outlined.VolumeOff
+import androidx.compose.material.icons.outlined.VolumeUp
+import androidx.compose.material.icons.outlined.ZoomIn
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -26,21 +46,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AspectRatio
-import androidx.compose.material.icons.filled.Forward10
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.RepeatOne
-import androidx.compose.material.icons.filled.Replay10
-import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.filled.VolumeOff
-import androidx.compose.material.icons.filled.VolumeUp
-import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -49,7 +58,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -106,7 +114,7 @@ private fun fmt(ms: Long): String {
 
 /**
  * Secure video player. The video is decrypted into the app-private cache (wiped on close / lock / app start).
- * Features: play/pause, ±10 s (buttons + double-tap), seek bar, speed 0.25x–3x, rotate screen, aspect/zoom modes,
+ * Features: play/pause, ±10 s (double-tap), hold = 2x speed, seek bar, speed 0.25x–3x, rotate screen, aspect/zoom modes,
  * pinch zoom, loop, mute, brightness (left swipe) + volume (right swipe), screen lock, previous/next video.
  */
 @Composable
@@ -148,6 +156,8 @@ fun VideoPlayerScreen(id: String, onBack: () -> Unit) {
     var hud by remember { mutableStateOf<String?>(null) }
     var speedMenu by remember { mutableStateOf(false) }
     var seeking by remember { mutableStateOf(false) }
+    var boost by remember { mutableStateOf(false) } // finger held on the video = 2x speed
+    val scope = rememberCoroutineScope()
     var seekValue by remember { mutableFloatStateOf(0f) }
 
     val audio = remember { ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
@@ -193,7 +203,7 @@ fun VideoPlayerScreen(id: String, onBack: () -> Unit) {
             delay(250)
         }
     }
-    LaunchedEffect(speedIdx) { player.setPlaybackSpeed(SPEEDS[speedIdx]) }
+    LaunchedEffect(speedIdx, boost) { player.setPlaybackSpeed(if (boost) 2f else SPEEDS[speedIdx]) }
     LaunchedEffect(loop) { player.repeatMode = if (loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF }
     LaunchedEffect(muted) { player.volume = if (muted) 0f else 1f }
     LaunchedEffect(orientIdx) {
@@ -244,6 +254,20 @@ fun VideoPlayerScreen(id: String, onBack: () -> Unit) {
                 .transformable(state = transformState, canPan = { false }, enabled = !locked)
                 .pointerInput(locked) {
                     detectTapGestures(
+                        onPress = {
+                            if (!locked) {
+                                // hold the finger on the video -> 2x speed, release -> back to normal
+                                val holdJob = scope.launch {
+                                    delay(viewConfiguration.longPressTimeoutMillis)
+                                    boost = true
+                                    showControls = false
+                                }
+                                tryAwaitRelease()
+                                holdJob.cancel()
+                                boost = false
+                            }
+                        },
+                        onLongPress = { }, // consumes the long press so releasing a hold doesn't toggle the controls
                         onTap = { showControls = !showControls },
                         onDoubleTap = { off ->
                             if (!locked) {
@@ -294,18 +318,41 @@ fun VideoPlayerScreen(id: String, onBack: () -> Unit) {
             )
         }
 
-        // top bar
-        AnimatedVisibility(showControls && !locked, modifier = Modifier.align(Alignment.TopStart)) {
+        // hold-to-2x indicator
+        if (boost) {
             Row(
-                Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 4.dp, vertical = 8.dp),
+                Modifier.align(Alignment.TopCenter).padding(top = 28.dp)
+                    .clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.55f))
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White) }
-                Column(Modifier.weight(1f)) {
-                    Text(title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (playlist.size > 1 && index >= 0) {
-                        Text("${index + 1} / ${playlist.size}", color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
-                    }
+                Icon(Icons.Filled.FastForward, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("2x", color = Color.White, fontWeight = FontWeight.Medium)
+            }
+        }
+
+        // top bar: back arrow + title (+ position in playlist)
+        AnimatedVisibility(showControls && !locked && !boost, modifier = Modifier.align(Alignment.TopStart)) {
+            Row(
+                Modifier.fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent)))
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White, modifier = Modifier.size(28.dp))
+                }
+                Text(
+                    title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Medium,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(start = 12.dp)
+                )
+                if (playlist.size > 1 && index >= 0) {
+                    Text(
+                        "${index + 1} / ${playlist.size}", color = Color.White.copy(alpha = 0.7f),
+                        fontSize = 13.sp, modifier = Modifier.padding(horizontal = 12.dp)
+                    )
                 }
             }
         }
@@ -316,80 +363,98 @@ fun VideoPlayerScreen(id: String, onBack: () -> Unit) {
                 onClick = { locked = false },
                 modifier = Modifier.align(Alignment.CenterStart).padding(12.dp)
                     .clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.6f))
-            ) { Icon(Icons.Filled.LockOpen, "Unlock controls", tint = Color.White) }
+            ) { Icon(Icons.Outlined.LockOpen, "Unlock controls", tint = Color.White) }
         }
 
-        // bottom controls
-        AnimatedVisibility(showControls && !locked, modifier = Modifier.align(Alignment.BottomCenter)) {
+        // centre: previous | play / pause | next
+        AnimatedVisibility(showControls && !locked && !boost, modifier = Modifier.align(Alignment.Center)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(48.dp)) {
+                val hasPrev = index > 0
+                val hasNext = index >= 0 && index < playlist.size - 1
+                IconButton(enabled = hasPrev, onClick = { currentId = playlist[index - 1].id }, modifier = Modifier.size(56.dp)) {
+                    Icon(Icons.Filled.SkipPrevious, "Previous", tint = if (hasPrev) Color.White else Color.Gray, modifier = Modifier.size(40.dp))
+                }
+                IconButton(onClick = { if (isPlaying) player.pause() else player.play() }, modifier = Modifier.size(72.dp)) {
+                    Icon(if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "Play / pause", tint = Color.White, modifier = Modifier.size(64.dp))
+                }
+                IconButton(enabled = hasNext, onClick = { currentId = playlist[index + 1].id }, modifier = Modifier.size(56.dp)) {
+                    Icon(Icons.Filled.SkipNext, "Next", tint = if (hasNext) Color.White else Color.Gray, modifier = Modifier.size(40.dp))
+                }
+            }
+        }
+
+        // bottom: time + speed + rotate, seek bar, then the icon row
+        AnimatedVisibility(showControls && !locked && !boost, modifier = Modifier.align(Alignment.BottomCenter)) {
             Column(
-                Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 12.dp, vertical = 8.dp)
+                Modifier.fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f))))
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(fmt(if (seeking) (seekValue * duration).toLong() else position), color = Color.White, style = MaterialTheme.typography.bodySmall)
-                    Slider(
-                        value = if (seeking) seekValue else if (duration > 0) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f,
-                        onValueChange = { seeking = true; seekValue = it },
-                        onValueChangeFinished = {
-                            player.seekTo((seekValue * duration).toLong())
-                            seeking = false
-                        },
-                        modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "${fmt(if (seeking) (seekValue * duration).toLong() else position)} / ${fmt(duration)}",
+                        color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium
                     )
-                    Text(fmt(duration), color = Color.White, style = MaterialTheme.typography.bodySmall)
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(enabled = index > 0, onClick = { currentId = playlist[index - 1].id }) {
-                        Icon(Icons.Filled.SkipPrevious, "Previous", tint = if (index > 0) Color.White else Color.Gray)
-                    }
-                    IconButton(onClick = { player.seekTo((player.currentPosition - 10_000).coerceAtLeast(0)) }) {
-                        Icon(Icons.Filled.Replay10, "Back 10 seconds", tint = Color.White)
-                    }
-                    IconButton(onClick = { if (isPlaying) player.pause() else player.play() }, modifier = Modifier.size(56.dp)) {
-                        Icon(if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "Play / pause", tint = Color.White, modifier = Modifier.size(40.dp))
-                    }
-                    IconButton(onClick = {
-                        val end = if (player.duration > 0) player.duration else Long.MAX_VALUE
-                        player.seekTo((player.currentPosition + 10_000).coerceAtMost(end))
-                    }) { Icon(Icons.Filled.Forward10, "Forward 10 seconds", tint = Color.White) }
-                    IconButton(enabled = index >= 0 && index < playlist.size - 1, onClick = { currentId = playlist[index + 1].id }) {
-                        Icon(Icons.Filled.SkipNext, "Next", tint = if (index >= 0 && index < playlist.size - 1) Color.White else Color.Gray)
-                    }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                    Box {
-                        TextButton(onClick = { speedMenu = true }) {
-                            Text("${SPEEDS[speedIdx]}x", color = Color.White)
-                        }
-                        DropdownMenu(expanded = speedMenu, onDismissRequest = { speedMenu = false }) {
-                            SPEEDS.forEachIndexed { i, s ->
-                                DropdownMenuItem(
-                                    text = { Text(if (i == speedIdx) "✓ ${s}x" else "${s}x") },
-                                    onClick = { speedIdx = i; speedMenu = false; hud = "Speed ${s}x" }
-                                )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box {
+                            Text(
+                                SPEEDS[speedIdx].toString(), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { speedMenu = true }
+                                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                            )
+                            DropdownMenu(expanded = speedMenu, onDismissRequest = { speedMenu = false }) {
+                                SPEEDS.forEachIndexed { i, s ->
+                                    DropdownMenuItem(
+                                        text = { Text(if (i == speedIdx) "✓ ${s}x" else "${s}x") },
+                                        onClick = { speedIdx = i; speedMenu = false; hud = "Speed ${s}x" }
+                                    )
+                                }
                             }
                         }
+                        IconButton(onClick = {
+                            orientIdx++
+                            hud = when (orientIdx % 3) { 1 -> "Landscape"; 2 -> "Portrait"; else -> "Auto-rotate" }
+                        }) { Icon(Icons.Outlined.ScreenRotation, "Rotate screen", tint = Color.White, modifier = Modifier.size(28.dp)) }
                     }
-                    IconButton(onClick = {
-                        orientIdx++
-                        hud = when (orientIdx % 3) { 1 -> "Landscape"; 2 -> "Portrait"; else -> "Auto-rotate" }
-                    }) { Icon(Icons.Filled.ScreenRotation, "Rotate screen", tint = Color.White) }
+                }
+                Slider(
+                    value = if (seeking) seekValue else if (duration > 0) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f,
+                    onValueChange = { seeking = true; seekValue = it },
+                    onValueChangeFinished = {
+                        player.seekTo((seekValue * duration).toLong())
+                        seeking = false
+                    },
+                    colors = SliderDefaults.colors(
+                        thumbColor = Color.White,
+                        activeTrackColor = Color(0xFF9FB4F8),
+                        inactiveTrackColor = Color.White.copy(alpha = 0.35f)
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { locked = true; showControls = false; hud = "Controls locked" }) {
+                        Icon(Icons.Outlined.Lock, "Lock controls", tint = Color.White, modifier = Modifier.size(28.dp))
+                    }
                     IconButton(onClick = {
                         resizeIdx = (resizeIdx + 1) % RESIZE_MODES.size
                         hud = RESIZE_LABELS[resizeIdx]
-                    }) { Icon(Icons.Filled.AspectRatio, "Aspect ratio", tint = Color.White) }
+                    }) { Icon(Icons.Outlined.AspectRatio, "Aspect ratio", tint = Color.White, modifier = Modifier.size(28.dp)) }
                     IconButton(onClick = {
                         val i = ZOOM_STEPS.indexOfFirst { it >= zoom - 0.01f }.let { if (it < 0) 0 else it }
                         zoom = ZOOM_STEPS[(i + 1) % ZOOM_STEPS.size]
                         hud = "Zoom ${zoom}x"
-                    }) { Icon(Icons.Filled.ZoomIn, "Zoom", tint = Color.White) }
+                    }) { Icon(Icons.Outlined.ZoomIn, "Zoom", tint = Color.White, modifier = Modifier.size(28.dp)) }
                     IconButton(onClick = { loop = !loop; hud = if (loop) "Repeat on" else "Repeat off" }) {
-                        Icon(if (loop) Icons.Filled.RepeatOne else Icons.Filled.Repeat, "Repeat", tint = if (loop) MaterialTheme.colorScheme.primary else Color.White)
+                        Icon(
+                            if (loop) Icons.Outlined.RepeatOne else Icons.Outlined.Repeat, "Repeat",
+                            tint = if (loop) Color(0xFF9FB4F8) else Color.White, modifier = Modifier.size(28.dp)
+                        )
                     }
                     IconButton(onClick = { muted = !muted; hud = if (muted) "Muted" else "Sound on" }) {
-                        Icon(if (muted) Icons.Filled.VolumeOff else Icons.Filled.VolumeUp, "Mute", tint = Color.White)
-                    }
-                    IconButton(onClick = { locked = true; showControls = false; hud = "Controls locked" }) {
-                        Icon(Icons.Filled.Lock, "Lock controls", tint = Color.White)
+                        Icon(
+                            if (muted) Icons.Outlined.VolumeOff else Icons.Outlined.VolumeUp, "Mute",
+                            tint = Color.White, modifier = Modifier.size(28.dp)
+                        )
                     }
                 }
             }
